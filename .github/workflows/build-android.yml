@@ -24,14 +24,23 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+            cmdline-tools;latest
 
-      - name: Prepare SDK for Buildozer
+      - name: Fix Android SDK path
         run: |
-          mkdir -p "$ANDROID_HOME/tools/bin"
-          ln -sf "$(command -v sdkmanager)" "$ANDROID_HOME/tools/bin/sdkmanager"
+          mkdir -p /home/runner/.android
+          ln -sfn "$ANDROID_HOME" /home/runner/.android/sdk
+
+          echo "ANDROIDSDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+
           test -f "$ANDROID_HOME/build-tools/35.0.0/aidl"
           test -d "$ANDROID_HOME/platforms/android-35"
+
+          ls -la "$ANDROID_HOME/build-tools/35.0.0"
 
       - name: Install Linux dependencies
         run: |
